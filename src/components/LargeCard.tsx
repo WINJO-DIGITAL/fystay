@@ -244,6 +244,9 @@ const CARD_IMAGE_EFFECTS =
  */
 export const LARGE_CARD_IMAGE_CLASS = cn(CARD_IMAGE_EFFECTS, "aspect-square sm:aspect-[4/3]");
 
+/** Search results' photos on a phone (full-width, one per row): 4:3 like the larger screens, not square. */
+export const SEARCH_CARD_PHONE_ASPECT = "max-sm:aspect-[4/3]";
+
 /** The terracotta rule between an editorial card's photo and its text. */
 export const EDITORIAL_RULE_CLASS = "mt-2.5 border-t-[3px] border-brand-500 pt-3";
 

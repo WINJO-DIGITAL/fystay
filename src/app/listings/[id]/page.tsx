@@ -586,6 +586,8 @@ export default async function ListingDetailPage({
               minNights={listing.minNights}
               rating={headlineRating}
               reviewCount={reviewCount}
+              checkIn={staySelection.checkIn}
+              checkOut={staySelection.checkOut}
             />
           }
           corner={

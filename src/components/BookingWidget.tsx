@@ -309,7 +309,7 @@ export function BookingWidget({
     router.push(`/login?callbackUrl=${encodeURIComponent(listingUrlWithSelection())}`);
   }
 
-  // Where "Log in to book" sends the guest back to, with the dates and
+  // Where a signed-out guest's booking button sends the guest back to, with the dates and
   // guests they'd picked still selected.
   function listingUrlWithSelection(): string {
     const query = new URLSearchParams();
@@ -518,10 +518,17 @@ export function BookingWidget({
             </p>
           ) : !isLoggedIn ? (
             <>
-              <Button onClick={goToLogin} size="lg" className="mt-4 w-full">
-                Log in to book
+              {/* The same words as for a signed-in guest: the button is about the
+                  stay, not the account. Signing in (or up) is the next step, and
+                  it brings the guest straight back with their dates. */}
+              <Button onClick={hasDates ? goToLogin : openCalendar} size="lg" className="mt-4 w-full">
+                {!hasDates ? "Choose your dates" : instantBook ? "Reserve your stay" : "Request to book"}
+                {hasDates && <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />}
               </Button>
-              <p className="mt-3 text-center text-sm text-stone-600">
+              <p className="mt-2 text-center text-xs text-stone-500">
+                Next, log in or create a free account - we&apos;ll bring you back with your dates chosen.
+              </p>
+              <p className="mt-1.5 text-center text-sm text-stone-600">
                 New to FYStay?{" "}
                 <Link
                   href={`/register?callbackUrl=${encodeURIComponent(listingUrlWithSelection())}`}
@@ -529,10 +536,6 @@ export function BookingWidget({
                 >
                   Create a free account
                 </Link>
-              </p>
-              <p className="mt-1.5 text-center text-xs text-stone-500">
-                A free account keeps your booking, receipt and host messages together. We&apos;ll bring you
-                back here with your dates chosen.
               </p>
             </>
           ) : (
@@ -615,15 +618,11 @@ export function BookingWidget({
         actionLabel={
           !acceptsPaidBookings
             ? "See details"
-            : !isLoggedIn
-              ? hasDates
-                ? "Log in"
-                : "Add dates"
-              : !hasDates
-                ? "Add dates"
-                : instantBook
-                  ? "Reserve"
-                  : "Request"
+            : !hasDates
+              ? "Add dates"
+              : instantBook
+                ? "Reserve"
+                : "Request"
         }
         onAction={
           !acceptsPaidBookings

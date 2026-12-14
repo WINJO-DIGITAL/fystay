@@ -118,7 +118,12 @@ function HeroPlaces({ slideKeys }: { slideKeys: HeroSlideKey[] }) {
               {slide.lead} <span className="block text-brand-600">{slide.accent}</span>
             </span>
           </h1>
-          <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-brand-700 sm:mt-5 sm:text-base">
+          {/* What FYStay is, in one line - the headline sells the place, this
+              says what's on offer. The trust line under the search covers why. */}
+          <span className="mt-2.5 block max-w-[17rem] text-[0.95rem] leading-snug text-stone-700 min-[400px]:max-w-[19rem] sm:mt-4 sm:max-w-md sm:text-lg">
+            Holiday homes, apartments and guest houses from local hosts.
+          </span>
+          <span className="mt-2.5 inline-flex items-center gap-1 text-sm font-semibold text-brand-700 sm:mt-4 sm:text-base">
             See stays in {slide.place}
             <ArrowRight className="h-3.5 w-3.5" aria-hidden />
           </span>

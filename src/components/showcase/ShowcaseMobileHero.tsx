@@ -132,33 +132,46 @@ export function ShowcaseMobileHero({
           className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/30 to-transparent"
           aria-hidden
         />
-        {corner && (
+        {/* The name runs the full width of the photo; the place shares a line
+            with the save and share buttons beneath it, so a long name never
+            wraps around them. */}
+        {title && (
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-black/70 via-black/30 to-transparent"
+            aria-hidden
+          />
+        )}
+        {(title || corner) && (
           <div
             className={cn(
-              "absolute bottom-[4.5rem] right-5 z-10 flex items-center gap-2",
-              allSizes && "sm:right-11",
+              "pointer-events-none absolute inset-x-5 bottom-[4.5rem] z-10 text-white",
+              allSizes && "sm:inset-x-11",
             )}
           >
-            {corner}
-          </div>
-        )}
-        {title && (
-          <>
-            <div
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-black/70 via-black/30 to-transparent"
-              aria-hidden
-            />
-            <div
-              className={cn(
-                "pointer-events-none absolute bottom-[4.75rem] left-5 text-white [text-shadow:0_1px_12px_rgba(0,0,0,0.4)]",
-                corner ? "right-[7.5rem]" : "right-5",
+            {title && (
+              // Wraps to as many lines as the name needs - never cut off.
+              <h1
+                className={cn(
+                  "font-serif font-bold [text-shadow:0_1px_12px_rgba(0,0,0,0.4)]",
+                  title.name.length > 44 ? "text-[1.5rem] sm:text-[1.9rem]" : "text-[1.7rem] sm:text-[2.1rem]",
+                  // After the size: tailwind-merge drops a line height that comes before a font size.
+                  "leading-[1.1]",
+                )}
+              >
+                {title.name}
+              </h1>
+            )}
+            <div className="mt-1.5 flex items-center justify-between gap-3">
+              {title ? (
+                <p className="min-w-0 text-xs font-semibold uppercase tracking-[0.14em] text-white/90 [text-shadow:0_1px_12px_rgba(0,0,0,0.4)]">
+                  {title.place}
+                </p>
+              ) : (
+                <span />
               )}
-            >
-              {/* Wraps to as many lines as the name needs - never cut off. */}
-              <h1 className="font-serif text-[1.7rem] font-bold leading-[1.1] sm:text-[2.1rem]">{title.name}</h1>
-              <p className="mt-1 text-xs font-semibold uppercase tracking-[0.18em] text-white/85">{title.place}</p>
+              {corner && <div className="pointer-events-auto flex shrink-0 items-center gap-2">{corner}</div>}
             </div>
-          </>
+          </div>
         )}
         <div className="pointer-events-none absolute inset-x-4 top-4 flex items-start justify-between gap-3">
           {current.label ? (

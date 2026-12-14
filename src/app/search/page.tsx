@@ -4,6 +4,7 @@ import { CollapsibleSearchBar } from "@/components/search/CollapsibleSearchBar";
 import { ListingsGrid } from "@/components/search/ListingsGrid";
 import { SearchResultsLoader } from "@/components/search/SearchResultsLoader";
 import { PLACE_RADIUS_MILES, parseBrowseRequest, parseSearchRequest } from "@/lib/searchRequest";
+import { isKnownTown } from "@/lib/searchTown";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -26,7 +27,11 @@ export default async function SearchPage({
   const request = parseSearchRequest(resolvedSearchParams);
   // Without dates it's a browse (see parseBrowseRequest): every stay, or a place's.
   const browse = request.ok ? null : parseBrowseRequest(resolvedSearchParams);
-  const location = request.ok ? request.location : (browse?.location ?? null);
+  const parsedLocation = request.ok ? request.location : (browse?.location ?? null);
+  // A typed town FYStay doesn't know isn't a place with stays: no "Stays in
+  // Nowhereville" over a prompt to choose a place.
+  const location =
+    parsedLocation?.kind === "town" && !(await isKnownTown(parsedLocation.city)) ? null : parsedLocation;
   const heading =
     location?.kind === "landmark"
       ? `Stays near ${location.name}`
@@ -34,7 +39,7 @@ export default async function SearchPage({
         ? `Stays near ${location.label}`
         : location?.kind === "town"
           ? `Stays in ${location.city}`
-          : browse
+          : browse && !parsedLocation
             ? "All stays"
             : "Find a place to stay";
 

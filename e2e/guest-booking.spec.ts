@@ -136,12 +136,16 @@ test("logged-out guest is redirected to log in when trying to book", async ({ pa
     orderBy: { createdAt: "asc" },
   });
 
-  await page.goto(`/listings/${listing.id}`);
-
-  await page.getByRole("button", { name: "Log in to book" }).click();
+  // The button names the stay's action, not the account; signing in comes next.
+  await page.goto(`/listings/${listing.id}?checkIn=${isoInDays(250)}&checkOut=${isoInDays(252)}`);
+  await page
+    .locator("#booking-widget")
+    .getByRole("button", { name: /^(Reserve your stay|Request to book)/ })
+    .click();
   await page.waitForURL(/\/login/);
   // The callback is URL-encoded (it can carry the selected dates/guests).
   expect(decodeURIComponent(page.url())).toContain("callbackUrl=/listings/");
+  await expect(page.getByRole("heading", { name: "Log in to book" })).toBeVisible();
 });
 
 test("a new guest can go straight to sign-up from the booking box, keeping their dates and guests", async ({ page }) => {

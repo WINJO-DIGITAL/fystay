@@ -164,12 +164,15 @@ function LoginFormInner({ providers, rememberedProvider }: LoginFormProps) {
     <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-6 py-16">
       <div className="mb-8 flex flex-col items-center text-center">
         <Logo size="xl" withTagline className="mb-3" />
-        <h1 className="text-2xl font-bold">Welcome back</h1>
+        {/* Arriving to book, the visitor may well be new: "Welcome back" would assume an account. */}
+        <h1 className="text-2xl font-bold">
+          {callbackUrl.startsWith("/listings/") ? "Log in to book" : "Welcome back"}
+        </h1>
         {/* Arriving from "Log in to book": say the stay is waiting for them. Otherwise, no subtitle. */}
         {(callbackUrl.startsWith("/listings/") || emailVerifiedOutcome === "verified" || emailVerifiedOutcome === "already_verified" || emailVerifiedOutcome === "invalid") && (
           <p className="mt-1 text-sm text-stone-500">
             {callbackUrl.startsWith("/listings/")
-              ? "Your dates are saved."
+              ? "Your dates are saved. New here? Create an account below - it's free."
               : emailVerifiedOutcome === "invalid"
                 ? "That link has expired or been used. Log in to get a new one."
                 : "Your email is confirmed. Log in to continue."}

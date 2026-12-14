@@ -35,7 +35,8 @@ export function WeekendShortcuts({
 
   return (
     <div role="group" aria-label="Weekend dates" className={cn("flex flex-wrap items-center gap-2", className)}>
-      <CalendarDays className="h-4 w-4 shrink-0" aria-hidden />
+      {/* The icon only where both chips still fit beside it on one line. */}
+      <CalendarDays className="hidden h-4 w-4 shrink-0 sm:block" aria-hidden />
       {weekends.map(({ from, to }) => {
         const selected = Boolean(value?.from && value.to && isSameDay(value.from, from) && isSameDay(value.to, to));
         return (
@@ -46,13 +47,14 @@ export function WeekendShortcuts({
             aria-label={`Weekend, Friday ${format(from, "d MMMM")} to Sunday ${format(to, "d MMMM")}`}
             onClick={() => onPick({ from, to })}
             className={cn(
-              "focus-ring rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+              "focus-ring rounded-full border px-2.5 py-1 text-xs font-medium transition-colors sm:px-3",
               selected
                 ? "border-brand-600 bg-brand-600 text-white"
                 : "border-current/30 hover:border-current/60 hover:bg-white/10",
             )}
           >
-            Weekend · {format(from, "d")}-{format(to, "d MMM")}
+            {/* A weekend across a month end names both months: "30 Jan-1 Feb", not "30-1 Feb". */}
+            Weekend · {format(from, from.getMonth() === to.getMonth() ? "d" : "d MMM")}-{format(to, "d MMM")}
           </button>
         );
       })}

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { state, mocks } = vi.hoisted(() => ({
   state: {
@@ -97,6 +97,17 @@ const respond = (action: "approve" | "decline") =>
 
 const originalCheckIn = new Date("2026-12-01");
 const originalCheckOut = new Date("2026-12-04");
+
+// The bookings below are in early December 2026: pin "today" before them, so
+// the tests don't start failing (as past stays) once those dates go by. Only
+// Date is faked - timers and promises run as normal.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-11-01T12:00:00Z"));
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 beforeEach(() => {
   mocks.refundAcrossPayments.mockReset();

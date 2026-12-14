@@ -145,6 +145,19 @@ Audit method: local production build with the demo catalogue, 19 pages at deskto
 
 **Design pass finished (16 Nov):** /services, /safety, /cancellation-policies and /contact now use the shared `RuledPage` layout (title left, ruled list right); /help and /travel-extras reviewed and kept. Every page has now been reviewed against the design standard in docs/brand/fystay-brand.md. e2e/design-pages.spec.ts scans six redesigned pages for accessibility problems. 154/154 browser tests, 2,052 unit tests, typecheck clean, lint 0 errors.
 
+**UI/UX and conversion pass (14 Dec 2026, owner's "premium UI/UX" brief):** audited the homepage, search, stay page, login and empty states at 390/768/1280px on a local build with the demo catalogue, then fixed the ten that mattered most for a guest finding and booking a stay:
+1. Homepage hero now says what FYStay is ("Holiday homes, apartments and guest houses from local hosts.") under the place headline; the trust line below the search still covers why.
+2. Phone search results: 4:3 photos instead of square, and no blank gap under one-line titles, so the first card's price is on the first screen.
+3. Stay page on phones: the name runs the full width of the photo, with the place and the share/save buttons on one line beneath it (a long name used to wrap around the buttons); long names step down a size.
+4. Stay page arriving from a search with dates: the top card says "15-17 Jan · 2 nights" and "See your total" instead of asking to "Check availability" again.
+5. Signed-out booking buttons name the action ("Reserve your stay" / "Request to book", and "Reserve" in the phone bar) instead of "Log in to book" / "Log in"; without dates the button opens the calendar. A line says signing in comes next and the dates are kept.
+6. Login page arriving from a stay: heading "Log in to book" (not "Welcome back"), noting new guests can create a free account below.
+7. Header: a plain "List your property" link from tablet up for signed-out visitors and guests (it was only inside the account menu and the footer).
+8. Weekend date chips fit on one line on phones; a weekend across a month end reads "30 Jan-1 Feb", not "30-1 Feb".
+9. Search for a place FYStay doesn't know: the heading no longer says "Stays in Nowhereville", and the six towns are offered as one-tap searches that keep the dates and guests.
+10. Fixed 7 unit tests in the change-request route that had started failing because their fixed December 2026 dates went by (the test clock is now pinned).
+Not changed, on purpose: the logo's small "Apartments · B&Bs · Lodges" descriptor (an owner styling choice), the place-led hero headlines, the card frames and the colour palette. Limits: map tiles can't load in the test sandbox; the demo gallery's orange tiles are seed placeholders; no real listings yet, so the homepage rails were judged with demo data.
+
 **Next, if wanted:** homepage rails once real listings exist (the deals rail is thin with demo data); town page length (see town-pages-restructure.md); a signed-in pass over host, guest and checkout screens, which the audit did not cover.
 
 ## OPTIONAL / POST-LAUNCH

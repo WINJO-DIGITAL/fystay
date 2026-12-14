@@ -16,7 +16,12 @@ import { distanceMiles, estimateDriveMinutes, estimateWalkMinutes } from "@/lib/
 import { EntryLocationMeta } from "@/components/EntryLocationMeta";
 import { CrossfadeImages } from "@/components/CrossfadeImages";
 import { useAutoRotate } from "@/hooks/useAutoRotate";
-import { ARCH_IMAGE_CLASS, EDITORIAL_RULE_CLASS, LARGE_CARD_IMAGE_CLASS } from "@/components/LargeCard";
+import {
+  ARCH_IMAGE_CLASS,
+  EDITORIAL_RULE_CLASS,
+  LARGE_CARD_IMAGE_CLASS,
+  SEARCH_CARD_PHONE_ASPECT,
+} from "@/components/LargeCard";
 import { dealNightlyPriceCents, lastMinuteDiscountFor, listingDeal } from "@/lib/deals";
 import { parseStayDate } from "@/lib/stayDates";
 import { daysBeforeCheckIn, freeCancellationDays, resolveCancellationPolicy, type CancellationPolicyKind } from "@/lib/cancellationPolicy";
@@ -297,6 +302,9 @@ export function ListingCard({
           "bg-brand-50",
           isArch ? ARCH_IMAGE_CLASS : LARGE_CARD_IMAGE_CLASS,
           !isLarge && "group-hover:ring-brand-200",
+          // Search results on a phone: 4:3, not square, so the first card's
+          // price is on the first screen instead of just below it.
+          !isLarge && !isArch && SEARCH_CARD_PHONE_ASPECT,
           // A paid placement is framed in the accent colour so it stands out
           // from the stays around it - always with its "Promoted" label.
           promoted && "ring-[3px] ring-accent-500 group-hover:ring-accent-600",
@@ -464,10 +472,12 @@ export function ListingCard({
       >
         {/* min-h keeps this row the same height whether the title wraps to
             one line or two, so price/rating rows still line up across a
-            row of cards regardless of title length. */}
+            row of cards regardless of title length - from sm, where cards
+            sit side by side. A phone's single column has nothing to line up
+            with, so a one-line title leaves no gap. */}
         <p
           data-testid="listing-card-title"
-          className="line-clamp-2 min-h-[2.75rem] text-base font-semibold leading-snug tracking-tight text-foreground transition-colors duration-200 group-hover:text-brand-800"
+          className="line-clamp-2 text-base sm:min-h-[2.75rem] font-semibold leading-snug tracking-tight text-foreground transition-colors duration-200 group-hover:text-brand-800"
         >
           {listing.title}
         </p>

@@ -104,10 +104,10 @@ export async function ListingsGrid({
   // No dates yet (from Stays, a hero slide or "View all"): list the stays to
   // browse, nightly prices only, and ask for dates rather than show nothing.
   const browse = request && !request.ok ? parseBrowseRequest(searchParams) : null;
-  if (request && !request.ok && !browse) return <SearchPrompt errors={request.errors} />;
+  if (request && !request.ok && !browse) return <SearchPrompt errors={request.errors} searchParams={searchParams} />;
   const location = request?.ok ? request.location : (browse?.location ?? null);
   if (location?.kind === "town" && !(await isKnownTown(location.city))) {
-    return <SearchPrompt errors={{ where: "Choose a place from the suggestions." }} />;
+    return <SearchPrompt errors={{ where: "Choose a place from the suggestions." }} searchParams={searchParams} />;
   }
   const city = location?.kind === "town" ? location.city : "";
   const area = location ? searchArea(location) : null;
@@ -513,8 +513,29 @@ async function NoResults({
 
 const FIELD_LABEL: Record<SearchField, string> = { where: "Where", checkIn: "Check-in", checkOut: "Check-out" };
 
-/** What the results page shows instead of results when the search isn't complete or valid. */
-function SearchPrompt({ errors }: { errors: Partial<Record<SearchField, string>> }) {
+/**
+ * What the results page shows instead of results when the search isn't
+ * complete or valid. When it's the place that's missing or unknown, the towns
+ * with their own pages are offered as one-tap searches, keeping the dates and
+ * guests already chosen - a way forward rather than a dead end.
+ */
+function SearchPrompt({
+  errors,
+  searchParams,
+}: {
+  errors: Partial<Record<SearchField, string>>;
+  searchParams?: SearchParams;
+}) {
+  const kept = new URLSearchParams();
+  for (const [key, value] of Object.entries(searchParams ?? {})) {
+    if (typeof value === "string" && !["city", "place", "near", "lat", "lng", "bbox", "placeLabel", "page"].includes(key)) kept.set(key, value);
+  }
+  const townHref = (town: string) => {
+    const query = new URLSearchParams(kept);
+    query.set("city", town);
+    return `/search?${query}`;
+  };
+
   return (
     <div className="mt-8 flex flex-col items-center gap-3 text-center" role="alert">
       <Search className="h-8 w-8 text-stone-300" aria-hidden />
@@ -528,6 +549,23 @@ function SearchPrompt({ errors }: { errors: Partial<Record<SearchField, string>>
             </li>
           ))}
       </ul>
+      {errors.where && (
+        <nav aria-label="Search a town" className="mt-3 flex max-w-lg flex-col items-center gap-2.5">
+          <p className="text-sm text-stone-500">Or search one of our towns:</p>
+          <ul className="flex flex-wrap justify-center gap-2">
+            {FYLDE_COAST_DESTINATIONS.map((destination) => (
+              <li key={destination.slug}>
+                <Link
+                  href={townHref(destination.searchCity)}
+                  className="focus-ring inline-flex min-h-10 items-center rounded-full border border-border-subtle bg-surface px-4 text-sm font-medium text-foreground transition-colors hover:border-brand-300 hover:text-brand-800"
+                >
+                  {destination.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
     </div>
   );
 }
